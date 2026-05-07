@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <title>Advanced Practice | NCERT Evaluation</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #2c3e50; --accent: #3498db; --bg: #f4f7fb; --text-dark: #1a1a1a; }
+        body { min-height: 100vh; font-family: 'Segoe UI', Arial, sans-serif; }
+        
+        /* Layout */
+        .container { max-width: 900px; margin: 40px auto; padding: 20px; text-align: center; }
+        
+        /* Subject Selection Card */
+        .subject-card { 
+            background: var(--glass); 
+            padding: 30px; 
+            border-radius: 15px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            border: 1px solid var(--border-color); 
+            color: var(--text-color) !important; 
+        }
+        .subject-card:hover { border-color: var(--primary); transform: translateY(-3px); background: var(--glass-heavy); }
+        .subject-card strong { color: var(--text-color) !important; font-size: 18px; display: block; margin-top: 10px; }
+
+        /* Quiz Box */
+        #quiz-box { 
+            background: var(--glass); 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            display: none; 
+            text-align: left; 
+            border: 1px solid var(--border-color);
+        }
+        
+        #question-text { 
+            color: var(--text-color) !important;
+            font-size: 22px; 
+            font-weight: 700; 
+            margin-bottom: 25px; 
+            line-height: 1.4;
+        }
+
+        .option-btn { 
+            display: block; 
+            width: 100%; 
+            padding: 18px; 
+            margin: 12px 0; 
+            background: var(--glass-heavy); 
+            border: 2px solid var(--primary); 
+            border-radius: 12px; 
+            cursor: pointer; 
+            text-align: left; 
+            font-size: 16px; 
+            font-weight: 600;
+            color: var(--text-color) !important;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover { background: var(--primary); color: white !important; }
+
+        /* Bloom's Tags */
+        .bloom-tag { display: inline-block; padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 15px; border: 1px solid rgba(0,0,0,0.1); }
+        .level-remembering { background: #e3f2fd; color: #0d47a1; }
+        .level-understanding { background: #e8f5e9; color: #1b5e20; }
+        .level-applying { background: #fff3e0; color: #e65100; }
+        .level-analyzing { background: #f3e5f5; color: #4a148c; }
+
+        #progress-bar { height: 10px; background: rgba(0,0,0,0.1); border-radius: 5px; margin-bottom: 30px; overflow: hidden; }
+        #progress-fill { height: 100%; background: var(--success); width: 0%; transition: 0.4s; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-container">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <a href="student_dashboard.html" style="color:var(--text-color); text-decoration:none;"><i class="fas fa-arrow-left"></i> Exit Practice</a>
+            <h1 style="font-size:18px; margin:0;">NCERT Multi-Level Assessment</h1>
+        </div>
+        <nav>
+            <div id="user-display" style="display: inline-block; font-weight:bold; margin-right: 15px;"></div>
+            <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+    <div id="setup-area">
+        <h1 style="color:var(--text-dark);">Choose a Subject</h1>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top:30px;">
+            <div class="subject-card" onclick="startQuiz('science')">
+                <i class="fas fa-atom" style="font-size:40px; color:#3498db;"></i>
+                <strong>Science</strong>
+            </div>
+            <div class="subject-card" onclick="startQuiz('maths')">
+                <i class="fas fa-divide" style="font-size:40px; color:#e67e22;"></i>
+                <strong>Mathematics</strong>
+            </div>
+            <div class="subject-card" onclick="startQuiz('cs')">
+                <i class="fas fa-code" style="font-size:40px; color:#2ecc71;"></i>
+                <strong>Computer Science</strong>
+            </div>
+        </div>
+    </div>
+
+    <div id="quiz-box">
+        <div id="progress-bar"><div id="progress-fill"></div></div>
+        <div id="bloom-level-display"></div>
+        <h2 id="question-text"></h2>
+        <div id="options-area"></div>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+<script>
+    const QUIZ_DATA = {
+        science: [
+            { q: "Which part of the cell is known as the 'Powerhouse'?", options: ["Nucleus", "Mitochondria", "Cell Wall", "Vacuole"], ans: 1, level: "remembering" },
+            { q: "What is the smallest unit of matter?", options: ["Molecule", "Atom", "Cell", "Element"], ans: 1, level: "remembering" },
+            { q: "Why do plant cells have a rigid cell wall while animal cells do not?", options: ["To store food", "For structural support and protection", "To help in movement", "To trap sunlight"], ans: 1, level: "understanding" },
+            { q: "Explain the main difference between an element and a compound.", options: ["Elements have one type of atom", "Compounds have one type of atom", "Both are same", "Elements are always liquid"], ans: 0, level: "understanding" },
+            { q: "If you push a heavy box but it doesn't move, what force is balancing your push?", options: ["Gravity", "Magnetic Force", "Static Friction", "Air Resistance"], ans: 2, level: "applying" },
+            { q: "A plant is placed in a vacuum with no air. Which process will stop first?", options: ["Growth", "Photosynthesis", "Root absorption", "Color change"], ans: 1, level: "applying" },
+            { q: "Compare the density of a solid vs a gas based on molecular arrangement.", options: ["Gas molecules are closer", "Solid molecules are tightly packed", "Both are same", "Gases have no molecules"], ans: 1, level: "analyzing" }
+        ],
+        maths: [
+            { q: "What is the value of Pi (π) up to 2 decimal places?", options: ["2.14", "3.14", "3.41", "3.12"], ans: 1, level: "remembering" },
+            { q: "The sum of angles in a triangle is always...", options: ["90°", "180°", "360°", "270°"], ans: 1, level: "remembering" },
+            { q: "What does the 'm' represent in the equation y = mx + c?", options: ["Mass", "Y-intercept", "Slope", "Variable"], ans: 2, level: "understanding" },
+            { q: "A square has a side of 5cm. What is its perimeter?", options: ["25cm", "10cm", "20cm", "15cm"], ans: 2, level: "applying" },
+            { q: "If a triangle has sides 6, 8, and 10, is it a right-angled triangle?", options: ["Yes (Pythagoras)", "No", "Maybe", "Not enough info"], ans: 0, level: "analyzing" }
+        ],
+        cs: [
+            { q: "Which keyword is used to output text in Python?", options: ["write()", "print()", "show()", "out()"], ans: 1, level: "remembering" },
+            { q: "What is the index of the first element in a Python list?", options: ["1", "0", "-1", "Index A"], ans: 1, level: "remembering" },
+            { q: "What is the purpose of an 'if' statement?", options: ["To repeat code", "To make a decision", "To save data", "To end the program"], ans: 1, level: "understanding" },
+            { q: "Correct the syntax: print('Hello' + 5)", options: ["print('Hello', 5)", "print(Hello5)", "print 'Hello' 5", "No change"], ans: 0, level: "applying" }
+        ]
+    };
+
+    let currentSubject = "";
+    let currentIdx = 0;
+    let score = 0;
+
+    function startQuiz(subject) {
+        currentSubject = subject;
+        currentIdx = 0;
+        score = 0;
+        document.getElementById('setup-area').style.display = 'none';
+        document.getElementById('quiz-box').style.display = 'block';
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const data = QUIZ_DATA[currentSubject];
+        if (currentIdx >= data.length) {
+            finishQuiz();
+            return;
+        }
+
+        const q = data[currentIdx];
+        document.getElementById('progress-fill').style.width = ((currentIdx / data.length) * 100) + "%";
+        
+        // Bloom Tag
+        const bloomDisplay = document.getElementById('bloom-level-display');
+        bloomDisplay.innerHTML = `<span class="bloom-tag level-${q.level}">${q.level}</span>`;
+        
+        // Question & Options
+        document.getElementById('question-text').innerText = q.q;
+        const optionsArea = document.getElementById('options-area');
+        optionsArea.innerHTML = "";
+        q.options.forEach((opt, i) => {
+            optionsArea.innerHTML += `<button class="option-btn" onclick="checkAnswer(${i})">${opt}</button>`;
+        });
+    }
+
+    function checkAnswer(i) {
+        const data = QUIZ_DATA[currentSubject];
+        if (i === data[currentIdx].ans) {
+            score++;
+            // Call Bloom update in script.js
+            if(typeof updateBloom === "function") updateBloom(data[currentIdx].level);
+        }
+        currentIdx++;
+        loadQuestion();
+    }
+
+    function finishQuiz() {
+        const total = QUIZ_DATA[currentSubject].length;
+        const finalPercent = Math.round((score / total) * 100);
+        
+        const user = localStorage.getItem('currentUser') || 'Guest';
+        let stats = JSON.parse(localStorage.getItem(user + '_stats')) || { science: 0, maths: 0, cs: 0 };
+        stats[currentSubject] = finalPercent;
+        localStorage.setItem(user + '_stats', JSON.stringify(stats));
+
+        document.getElementById('quiz-box').innerHTML = `
+            <div style="text-align:center; padding: 20px;">
+                <h1 style="color:#2ecc71;">Assessment Finished!</h1>
+                <hr>
+                <h2 style="color:#2c3e50;">Subject: ${currentSubject.toUpperCase()}</h2>
+                <h3 style="color:#3498db;">Your Score: ${finalPercent}%</h3>
+                <p>Detailed performance analytics have been updated for your parent's review.</p>
+                <button class="option-btn" onclick="location.reload()" style="text-align:center; background:#2c3e50; color:white !important; border:none;">Restart / Switch Subject</button>
+            </div>
+        `;
+    }
+
+    window.onload = () => {
+        document.getElementById('user-display').innerText = "Student: " + (localStorage.getItem('currentUser') || 'Guest');
+    };
+</script>
+</body>
+</html>

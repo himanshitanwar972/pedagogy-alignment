@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CS Coding Lab | FutureReady AI</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --cs-green: #2ecc71; --cs-dark: #2c3e50; --glass: rgba(255, 255, 255, 0.95); }
+        body { background-color: #f4f7fb; color: var(--cs-dark); font-family: 'Inter', sans-serif; margin: 0; }
+        
+        .main-layout { 
+            display: grid; 
+            grid-template-columns: 1.8fr 1fr; 
+            gap: 25px; 
+            padding: 25px; 
+            max-width: 1400px; 
+            margin: auto; 
+            text-align: left;
+        }
+
+        .section-card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 20px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+            margin-bottom: 20px; 
+        }
+
+        /* Coding Elements */
+        .code-block { 
+            background: #1e272e; 
+            color: #dff9fb; 
+            padding: 20px; 
+            border-radius: 12px; 
+            font-family: 'Fira Code', monospace; 
+            position: relative;
+            margin: 15px 0;
+        }
+        .tag-cs { background: #e8f5e9; color: #1b5e20; padding: 5px 12px; border-radius: 15px; font-size: 12px; font-weight: bold; border: 1px solid #c8e6c9; }
+
+        /* Chat System */
+        #chat-display { 
+            height: 380px; 
+            overflow-y: auto; 
+            padding: 15px; 
+            background: #f9f9f9; 
+            border-radius: 10px; 
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+        }
+        .msg { margin-bottom: 12px; padding: 10px; border-radius: 8px; font-size: 14px; line-height: 1.4; }
+        .user-msg { background: #e8f5e9; text-align: right; margin-left: 30px; }
+        .ai-msg { background: #f1f2f6; text-align: left; margin-right: 30px; border-left: 4px solid var(--cs-green); }
+
+        .search-area { display: flex; gap: 10px; margin: 15px 0; }
+        input[type="text"] { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 10px; }
+        
+        .complete-btn {
+            background: var(--cs-green);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+        .complete-btn:disabled { background: #bdc3c7; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-container">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <a href="student_dashboard.html" style="color:var(--text-color); text-decoration: none;"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            <h1 style="font-size:18px; margin:0;">CS Coding Lab</h1>
+        </div>
+        <nav>
+            <div id="user-display" style="display: inline-block; font-size:14px; opacity:0.8; font-weight: bold; margin-right: 15px;">Explorer</div>
+            <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
+    </div>
+</header>
+
+<div class="main-layout">
+    <section>
+        <div class="section-card">
+            <h3><i class="fas fa-search"></i> Syntax Finder</h3>
+            <p style="font-size: 14px; color: #64748b;">Enter a Python keyword to fetch documentation and tutorials.</p>
+            <div class="search-area">
+                <input type="text" id="csSearch" placeholder="e.g. List Comprehension, Dictionary, For Loop">
+                <button class="action-btn" onclick="executeCSSearch()" style="width: auto;">Search</button>
+            </div>
+            <div id="cs-results"></div>
+        </div>
+
+        <div class="section-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3><i class="fas fa-book"></i> Current Topic: Python Control Flow</h3>
+                <span class="tag-cs">NCERT Class 9-10</span>
+            </div>
+            <p>Loops allow you to repeat a specific block of code multiple times. This is essential for processing large lists of data efficiently.</p>
+            
+            
+
+            <div class="code-block">
+                <span style="color: #636e72; position: absolute; right: 15px; top: 10px; font-size: 12px;">example.py</span>
+                <code style="color: #55efc4;"># Simple for loop to print numbers</code><br>
+                <code style="color: #fab1a0;">for</code> i <code style="color: #fab1a0;">in</code> <code style="color: #74b9ff;">range</code>(5):<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<code style="color: #74b9ff;">print</code>(f"Processing item: {i}")
+            </div>
+
+            <button class="complete-btn" id="finish-btn" onclick="markCSComplete()">
+                <i class="fas fa-check-circle"></i> Mark Topic as Mastered (+50 XP)
+            </button>
+        </div>
+
+        <div class="section-card">
+            <h3><i class="fas fa-tags"></i> Core Concepts</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <span class="tag-cs">Variables</span> <span class="tag-cs">Strings</span> 
+                <span class="tag-cs">Integers</span> <span class="tag-cs">Floats</span>
+                <span class="tag-cs">Booleans</span> <span class="tag-cs">Logic Gates</span>
+            </div>
+        </div>
+    </section>
+
+    <aside>
+        <div class="section-card" style="height: calc(100% - 50px); display: flex; flex-direction: column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+                <h3 style="margin:0;"><i class="fas fa-robot" style="color: var(--cs-green);"></i> Syntax Helper</h3>
+                <button class="hint-btn action-btn" onclick="toggleHintMode()" style="font-size: 11px; padding: 5px 12px; background: var(--glass);">
+                    <i class="far fa-lightbulb"></i> Hints: OFF
+                </button>
+            </div>
+            
+            <div id="chat-display" style="background: var(--dark-bg); border-color: var(--border-color); color: white;">
+                <div class="msg ai-msg">Welcome to the Coding Lab! I'm your Python assistant. Stuck on a loop or a syntax error? Ask me below.</div>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="chatInput" placeholder="How do I use a while loop?" onkeypress="if(event.key==='Enter') sendChat()">
+                <button class="action-btn" onclick="sendChat()" style="width: 50px;"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<script src="js/script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+    window.onload = () => {
+        const user = localStorage.getItem('currentUser') || 'Explorer';
+        const uDisp = document.getElementById('user-display');
+        if(uDisp) uDisp.innerText = user;
+
+        if(localStorage.getItem(user + '_cs_mastered')) {
+            const btn = document.getElementById('finish-btn');
+            if(btn) {
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fas fa-trophy"></i> Unit Mastered`;
+            }
+        }
+    };
+
+    function executeCSSearch() {
+        const topic = document.getElementById("csSearch").value.trim();
+        if(!topic) return;
+        if(typeof updateBloom === 'function') updateBloom('understanding');
+
+        const resDiv = document.getElementById("cs-results");
+        resDiv.innerHTML = `
+            <div style="margin-top:15px; padding:15px; background:var(--glass-heavy); border-radius:12px; border-left: 5px solid var(--cs-green);">
+                <p style="margin:0 0 10px 0;"><strong>Python Resource Pack:</strong> ${topic}</p>
+                <a href="https://docs.python.org/3/search.html?q=${topic}" target="_blank" class="tag-cs" style="text-decoration:none; color: #dff9fb; background: var(--primary);">🐍 Official Docs</a>
+                <a href="https://www.youtube.com/results?search_query=python+${topic}+tutorial" target="_blank" class="tag-cs" style="text-decoration:none; color: #c0392b; background: #fff5f5;">▶️ Video Guide</a>
+            </div>
+        `;
+    }
+
+    function markCSComplete() {
+        const user = localStorage.getItem('currentUser') || 'Explorer';
+        if(typeof awardXP === 'function') awardXP(50);
+        let stats = JSON.parse(localStorage.getItem(user + '_stats')) || { science: 0, maths: 0, cs: 0 };
+        stats.cs = 100;
+        localStorage.setItem(user + '_stats', JSON.stringify(stats));
+        localStorage.setItem(user + '_cs_mastered', 'true');
+        alert("Mastery Achievement Unlocked! XP and progress sent to dashboard.");
+        location.reload();
+    }
+</script>
+
+
+</body>
+</html>

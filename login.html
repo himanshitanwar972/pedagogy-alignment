@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | APK's Learning Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* Specific overrides for the Login layout */
+        .login-body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(25px);
+            padding: 45px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 380px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+            animation: fadeIn 0.8s ease-out;
+            text-align: center;
+        }
+
+        .login-box h2 {
+            margin-bottom: 30px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        .role-selector {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 50px;
+            margin-bottom: 25px;
+            padding: 5px;
+            gap: 5px;
+        }
+
+        .role-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px;
+            border-radius: 50px;
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+
+        .role-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #dfe6e9;
+            padding-left: 5px;
+        }
+
+        /* Buttons use the global .action-btn style from your CSS */
+        .login-btn {
+            width: 100%;
+            justify-content: center;
+            margin-top: 15px;
+            padding: 15px;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .hint-text {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body class="login-body">
+  
+<header>
+    <div class="nav-container">
+        <div class="logo"><i class="fas fa-graduation-cap"></i> APK's Learning</div>
+        <nav>
+            <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
+    </div>
+</header>
+
+<div class="login-box">
+    <div class="logo" style="margin-bottom: 10px;">
+        <i class="fas fa-graduation-cap"></i> APK's Learning
+    </div>
+    <h2>Welcome Back</h2>
+    
+    <div class="role-selector">
+        <button class="role-btn active" id="btn-student" onclick="setRole('student', this)">
+            <i class="fas fa-user-graduate"></i> Student
+        </button>
+        <button class="role-btn" id="btn-parent" onclick="setRole('parent', this)">
+            <i class="fas fa-user-shield"></i> Parent
+        </button>
+    </div>
+
+    <div class="input-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter your name" required autocomplete="off">
+    </div>
+
+    <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" required>
+    </div>
+    
+    <button class="login-btn action-btn" onclick="validateLogin()">
+        Sign In <i class="fas fa-arrow-right"></i>
+    </button>
+    
+    <p id="message"></p>
+</div>
+
+<script src="js/script.js"></script>
+
+<script>
+    // Quick check: If user is already logged in, skip login page
+    window.onload = () => {
+        if (localStorage.getItem("isLoggedIn") === "true") {
+            const role = localStorage.getItem("userRole");
+            window.location.href = role === "parent" ? "parent_dashboard.html" : "student_dashboard.html";
+        }
+    }
+</script>
+
+
+</body>
+</html>

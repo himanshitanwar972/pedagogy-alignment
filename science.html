@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Science Lab | Digital Documentary</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --sci-blue: #3498db; --sci-dark: #2c3e50; --bg: #f8f9fa; }
+        body { background: var(--bg); font-family: 'Inter', sans-serif; margin: 0; color: var(--sci-dark); }
+        
+        /* Progress Bar */
+        .progress-container { width: 100%; height: 6px; background: #eee; position: fixed; top: 0; z-index: 1001; }
+        .progress-bar { height: 6px; background: var(--sci-blue); width: 0%; }
+
+        /* Layout */
+        .app-container { 
+            display: grid; 
+            grid-template-columns: 2fr 1fr; 
+            gap: 25px; 
+            padding: 25px; 
+            max-width: 1400px; 
+            margin: 60px auto 20px auto; 
+            text-align: left;
+        }
+        
+        .content-card, .ai-card { 
+            background: white; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
+            padding: 30px; 
+        }
+
+        .ai-card { display: flex; flex-direction: column; border: 1px solid #e1e8ed; height: 80vh; position: sticky; top: 80px; }
+        
+        /* Chat UI */
+        #chat-display { flex: 1; padding: 15px; overflow-y: auto; background: #fcfcfc; border-radius: 10px; margin-bottom: 15px; border: 1px solid #eee; }
+        .msg { margin-bottom: 12px; padding: 12px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+        .user-msg { background: #e3f2fd; text-align: right; margin-left: 30px; border-bottom-right-radius: 2px; }
+        .ai-msg { background: #f1f2f6; text-align: left; margin-right: 30px; border-left: 4px solid var(--sci-blue); border-bottom-left-radius: 2px; }
+        
+        .tag { background: #e3f2fd; color: #1976d2; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #bbdefb; cursor: pointer; transition: 0.2s; }
+        .tag:hover { background: var(--sci-blue); color: white; }
+
+        .search-group { display: flex; gap: 10px; margin-top: 15px; }
+        input[type="text"] { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="progress-container"><div class="progress-bar" id="myBar"></div></div>
+
+<header>
+    <div class="nav-container">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <a href="student_dashboard.html" style="color:var(--text-color); text-decoration: none;"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            <h1 style="font-size:18px; margin:0;">NCERT Science Lab</h1>
+        </div>
+        <nav>
+            <div id="xp-display" style="display: inline-block; color: #f1c40f; font-weight: bold; margin-right: 15px;"><i class="fas fa-star"></i> 0 XP</div>
+            <div id="user-display" style="display: inline-block; font-size:14px; opacity:0.8; font-weight: bold; margin-right: 15px;">Explorer</div>
+            <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
+    </div>
+</header>
+
+<div class="app-container">
+    <div class="content-card">
+        <section>
+            <h2><i class="fas fa-search"></i> Resource Explorer</h2>
+            <p style="font-size: 14px; color: #64748b;">Search for any topic to generate a digital documentary research pack.</p>
+            <div class="search-group">
+                <input type="text" id="searchTopic" placeholder="e.g. Mitochondria, Laws of Motion, Gravity">
+                <button class="action-btn" onclick="executeSearch()" style="width: auto;">Find Material</button>
+            </div>
+            <div id="search-results"></div>
+        </section>
+
+        <section style="margin-top: 30px;">
+            <h2><i class="fas fa-microscope"></i> Featured Unit: The Cell</h2>
+            <p>The cell is the basic structural and functional unit of all living organisms. In Class 8 and 9, we focus on the organelles that make life possible.</p>
+            
+            
+
+[Image of a plant cell and an animal cell comparison diagram]
+
+
+            <div style="background: #fdf9f4; border-left: 5px solid #f39c12; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <strong>Fact Check:</strong> Robert Hooke first discovered cells in 1665 while observing a thin slice of cork under a primitive microscope.
+            </div>
+
+            <p><strong>Cell Membrane:</strong> Also known as the plasma membrane, it is the outermost covering of the cell that separates the contents of the cell from its external environment.</p>
+            
+            <button class="action-btn" id="sci-complete" onclick="markScienceComplete()" style="background: #27ae60; margin-top: 20px;">
+                <i class="fas fa-check-circle"></i> Mark Unit Complete (+50 XP)
+            </button>
+        </section>
+
+        <section style="background:#f1f8ff; padding:25px; border-radius:15px; margin-top: 30px;">
+            <h3><i class="fas fa-tags"></i> Subject Glossary</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px;">
+                <span class="tag" onclick="quickAsk('Cell')">Cell</span>
+                <span class="tag" onclick="quickAsk('Nucleus')">Nucleus</span>
+                <span class="tag" onclick="quickAsk('Mitosis')">Mitosis</span>
+                <span class="tag" onclick="quickAsk('Atom')">Atom</span>
+                <span class="tag" onclick="quickAsk('Gravity')">Gravity</span>
+                <span class="tag" onclick="quickAsk('Tissue')">Tissue</span>
+            </div>
+        </section>
+    </div>
+
+    <div class="ai-card" style="background: var(--glass); border: 1px solid var(--border-color); color: var(--text-color);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+            <h3 style="margin:0;"><i class="fas fa-robot" style="color: var(--primary);"></i> AI Tutor</h3>
+            <button class="hint-btn action-btn" onclick="toggleHintMode()" style="font-size: 11px; padding: 5px 12px; background: var(--glass);">
+                <i class="far fa-lightbulb"></i> Hints: OFF
+            </button>
+        </div>
+        
+        <div id="chat-display" style="background: var(--dark-bg); border-color: var(--border-color); color: white;">
+            <div class="msg ai-msg">Hello! I'm trained on NCERT Science. Ask me to explain a concept or define a term from the glossary!</div>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+            <input type="text" id="chatInput" placeholder="Ask about Cells or Atoms..." onkeypress="if(event.key==='Enter') sendChat()">
+            <button class="action-btn" onclick="sendChat()" style="width: 50px;"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<script src="js/script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+    window.onload = () => {
+        const user = localStorage.getItem('currentUser') || 'Explorer';
+        const displayEl = document.getElementById('user-display');
+        if(displayEl) displayEl.innerText = user;
+        
+        const currentXP = localStorage.getItem(user + '_xp') || 0;
+        const xpEl = document.getElementById('xp-display');
+        if(xpEl) xpEl.innerHTML = `<i class="fas fa-star"></i> ${currentXP} XP`;
+
+        if(localStorage.getItem(user + '_sci_mastered')) {
+            const btn = document.getElementById('sci-complete');
+            if(btn) {
+                btn.disabled = true;
+                btn.style.background = "#bdc3c7";
+                btn.innerHTML = `<i class="fas fa-trophy"></i> Chapter Mastered`;
+            }
+        }
+    };
+
+    // Scroll Progress Logic
+    window.onscroll = function() {
+        let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        let scrolled = (winScroll / height) * 100;
+        const bar = document.getElementById("myBar");
+        if(bar) bar.style.width = scrolled + "%";
+    };
+
+    function executeSearch() {
+        const topic = document.getElementById("searchTopic").value.trim();
+        if(!topic) return;
+        if(typeof updateBloom === 'function') updateBloom('understanding');
+        document.getElementById("search-results").innerHTML = `
+            <div style="margin-top:15px; padding:15px; background:var(--glass-heavy); border-radius:12px; border-left: 5px solid var(--primary);">
+                <p style="margin:0 0 10px 0;"><strong>Digital Documentary:</strong> ${topic}</p>
+                <a href="https://en.wikipedia.org/wiki/${topic}" target="_blank" class="tag" style="text-decoration:none;">📚 Wikipedia</a>
+                <a href="https://www.youtube.com/results?search_query=${topic}+ncert+science" target="_blank" class="tag" style="text-decoration:none; background:#fff5f5; color:#c0392b; border-color:#ffcdd2;">▶️ Video Lesson</a>
+            </div>
+        `;
+    }
+
+    function quickAsk(text) {
+        document.getElementById('chatInput').value = text;
+        sendChat();
+    }
+
+    function markScienceComplete() {
+        const user = localStorage.getItem('currentUser') || 'Explorer';
+        if(typeof awardXP === 'function') awardXP(50);
+        let stats = JSON.parse(localStorage.getItem(user + '_stats')) || { science: 0, maths: 0, cs: 0 };
+        stats.science = 100;
+        localStorage.setItem(user + '_stats', JSON.stringify(stats));
+        localStorage.setItem(user + '_sci_mastered', 'true');
+        alert("Chapter Complete! Progress synced to Parent Portal.");
+        location.reload();
+    }
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Maths Hub | NCERT AI Logic</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --math-orange: #e67e22; --math-dark: #2c3e50; --bg: #f4f7fb; }
+        body { background-color: var(--bg); color: var(--math-dark); font-family: 'Inter', sans-serif; margin: 0; }
+        
+        .main-layout { 
+            display: grid; 
+            grid-template-columns: 1.8fr 1fr; 
+            gap: 25px; 
+            padding: 25px; 
+            max-width: 1400px; 
+            margin: auto; 
+            text-align: left;
+        }
+
+        .section-card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05); 
+            margin-bottom: 25px; 
+        }
+
+        /* Math Display */
+        .formula-box {
+            background: #fff9f4;
+            border-left: 5px solid var(--math-orange);
+            padding: 20px;
+            border-radius: 12px;
+            font-family: 'Cambria Math', serif;
+            font-size: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        /* AI Assistant */
+        #chat-display { 
+            height: 400px; 
+            overflow-y: auto; 
+            padding: 15px; 
+            background: #ffffff; 
+            border-radius: 12px; 
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+        }
+        .msg { margin-bottom: 12px; padding: 12px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
+        .user-msg { background: #fff3e0; text-align: right; margin-left: 40px; border: 1px solid #ffe0b2; }
+        .ai-msg { background: #f8fafc; text-align: left; margin-right: 40px; border-left: 4px solid var(--math-orange); }
+
+        .search-area { display: flex; gap: 10px; margin-top: 15px; }
+        input[type="text"] { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; }
+        
+        .tag-math { background: #fff3e0; color: #e65100; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #ffe0b2; }
+        
+        .btn-finish {
+            background: var(--math-orange);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .btn-finish:disabled { background: #d1d5db; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-container">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <a href="student_dashboard.html" style="color:var(--text-color); text-decoration: none;"><i class="fas fa-arrow-left"></i> Dashboard</a>
+            <h1 style="font-size:18px; margin:0;">Maths Logic Center</h1>
+        </div>
+        <nav>
+            <div id="user-display" style="display: inline-block; font-size:14px; opacity:0.8; font-weight: bold; margin-right: 15px;">Explorer</div>
+            <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
+    </div>
+</header>
+
+<div class="main-layout">
+    <section>
+        <div class="section-card">
+            <h3><i class="fas fa-square-root-alt"></i> Concept Finder</h3>
+            <p style="color: #64748b; font-size: 14px;">Retrieve any NCERT theorem or identity instantly.</p>
+            <div class="search-area">
+                <input type="text" id="mathSearch" placeholder="e.g. Identity III, Pythagoras, Circles">
+                <button class="action-btn" onclick="executeMathSearch()" style="width:auto; background: var(--math-orange);">Search</button>
+            </div>
+            <div id="math-results"></div>
+        </div>
+
+        <div class="section-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3><i class="fas fa-pencil-ruler"></i> Interactive Lesson: Algebraic Identities</h3>
+                <span class="tag-math">Class 8-9 NCERT</span>
+            </div>
+            
+            <p>An algebraic identity is an equality that holds true regardless of the values assigned to its variables.</p>
+            
+            <div class="formula-box">
+                (a + b)² = a² + 2ab + b²
+            </div>
+
+            <p style="font-size: 14px; color: #475569; background: #f1f5f9; padding: 15px; border-radius: 10px;">
+                <strong>Pro Tip:</strong> Use this identity to solve large squares quickly. <br>
+                <em>Example: 102² = (100 + 2)² = 100² + 2(100)(2) + 2² = 10000 + 400 + 4 = 10404.</em>
+            </p>
+
+            <button class="btn-finish" id="math-comp-btn" onclick="markMathComplete()">
+                <i class="fas fa-check-double"></i> Mark Concept as Mastered (+50 XP)
+            </button>
+        </div>
+
+        <div class="section-card">
+            <h3><i class="fas fa-brain"></i> Knowledge Tags</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <span class="tag-math">Algebra</span> <span class="tag-math">Geometry</span> 
+                <span class="tag-math">Polynomials</span> <span class="tag-math">Trigonometry</span>
+                <span class="tag-math">Statistics</span> <span class="tag-math">Probability</span>
+            </div>
+        </div>
+    </section>
+
+    <aside>
+        <div class="section-card" style="height: calc(100% - 50px); display: flex; flex-direction: column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+                <h3 style="margin:0;"><i class="fas fa-robot"></i> Logic Helper</h3>
+                <button class="hint-btn action-btn" onclick="toggleHintMode()" style="font-size: 11px; padding: 5px 12px; background: var(--glass);">
+                    <i class="far fa-lightbulb"></i> Hints: OFF
+                </button>
+            </div>
+            
+            <div id="chat-display" style="background: var(--dark-bg); border-color: var(--border-color); color: white;">
+                <div class="msg ai-msg">Hi! I can help you solve step-by-step or explain the logic behind a formula. What's on your mind?</div>
+            </div>
+
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="chatInput" placeholder="Explain the Pythagoras theorem..." onkeypress="if(event.key==='Enter') sendChat()">
+                <button class="action-btn" onclick="sendChat()" style="width: 50px; background: var(--math-orange);"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<script src="js/script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+    window.onload = () => {
+        const user = localStorage.getItem('currentUser') || 'Explorer';
+        const uDisp = document.getElementById('user-display');
+        if(uDisp) uDisp.innerText = user;
+
+        if(localStorage.getItem(user + '_math_mastered')) {
+            const b = document.getElementById('math-comp-btn');
+            if(b) {
+                b.disabled = true;
+                b.innerHTML = `<i class="fas fa-award"></i> Achievement Unlocked`;
+            }
+        }
+    };
+
+    function executeMathSearch() {
+        const topic = document.getElementById("mathSearch").value.trim();
+        if(!topic) return;
+        if(typeof updateBloom === 'function') updateBloom('understanding');
+        document.getElementById("math-results").innerHTML = `
+            <div style="margin-top:15px; padding:15px; background:var(--glass-heavy); border-radius:12px; border-left: 5px solid var(--math-orange);">
+                <p style="margin:0 0 10px 0;"><strong>Step-by-Step Guide:</strong> ${topic}</p>
+                <a href="https://www.khanacademy.org/search?page_search_query=${topic}" target="_blank" class="tag-math" style="text-decoration:none;">📖 Full Theory</a>
+                <a href="https://www.youtube.com/results?search_query=${topic}+class+9+maths" target="_blank" class="tag-math" style="text-decoration:none; background:#ffebee; color:#c62828;">▶️ Watch Solution</a>
+            </div>
+        `;
+    }
+
+    function markMathComplete() {
+        const user = localStorage.getItem('currentUser') || 'Explorer';
+        if(typeof awardXP === 'function') awardXP(50);
+        let stats = JSON.parse(localStorage.getItem(user + '_stats')) || { science: 0, maths: 0, cs: 0 };
+        stats.maths = 100;
+        localStorage.setItem(user + '_stats', JSON.stringify(stats));
+        localStorage.setItem(user + '_math_mastered', 'true');
+        alert("Mathematical Excellence! Your 100% progress has been synced to the Parent Portal.");
+        location.reload();
+    }
+</script>
+
+
+</body>
+</html>

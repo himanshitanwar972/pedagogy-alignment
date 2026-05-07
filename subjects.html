@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Select Subject | NCERT Mission Control</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --sci-color: #3498db;
+            --math-color: #e67e22;
+            --cs-color: #2ecc71;
+        }
+
+        body {
+            text-align: center;
+            min-height: 100vh;
+        }
+
+        /* Subject Card Enhancements */
+        .subjects {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 50px;
+            padding: 20px;
+        }
+
+        .card {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            width: 260px;
+            padding: 40px 20px;
+            border-radius: 24px;
+            text-decoration: none;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card:hover {
+            transform: translateY(-12px);
+            background: var(--glass-heavy);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        /* Progress Mini-Bar on Cards */
+        .card-progress-bg {
+            width: 80%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .card-progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            width: 0%; /* Updated via JS */
+            transition: width 1s ease-in-out;
+        }
+
+        .status-label {
+            font-size: 12px;
+            margin-top: 8px;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .welcome-section {
+            margin-top: 60px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav-container">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <i class="fas fa-graduation-cap" style="color: var(--secondary); font-size: 24px;"></i>
+            <h1 style="font-size: 20px; margin:0; letter-spacing: 1px;">APK'S LEARNING</h1>
+        </div>
+        <nav>
+            <div id="global-xp" style="display: inline-block; color: #f1c40f; font-weight: bold; font-size: 14px; margin-right: 15px;">
+                <i class="fas fa-star"></i> 0 XP
+            </div>
+            <a href="student_dashboard.html">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+            <a href="#" onclick="logout()" style="color:#ff7675;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+            <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">
+                <i class="fas fa-moon"></i>
+            </button>
+        </nav>
+    </div>
+</header>
+
+<div class="container">
+    <div class="welcome-section">
+        <h2 style="font-size: 32px; margin-bottom: 10px;">Welcome back, <span id="user-greeting" style="color: var(--secondary);">Explorer</span>!</h2>
+        <p style="opacity: 0.8; font-size: 18px;">Which digital documentary unit will you master today?</p>
+    </div>
+    
+    <div class="subjects">
+        <a class="card" href="science.html" style="border-bottom: 4px solid var(--sci-color);">
+            <i class="fas fa-flask" style="font-size:45px; color:var(--sci-color); margin-bottom:15px;"></i>
+            <span style="font-weight: bold; font-size: 20px;">Science</span>
+            <div class="card-progress-bg">
+                <div id="prog-science" class="card-progress-fill" style="background: var(--sci-color);"></div>
+            </div>
+            <span class="status-label" id="status-science">0% Complete</span>
+        </a>
+
+        <a class="card" href="maths.html" style="border-bottom: 4px solid var(--math-color);">
+            <i class="fas fa-calculator" style="font-size:45px; color:var(--math-color); margin-bottom:15px;"></i>
+            <span style="font-weight: bold; font-size: 20px;">Mathematics</span>
+            <div class="card-progress-bg">
+                <div id="prog-maths" class="card-progress-fill" style="background: var(--math-color);"></div>
+            </div>
+            <span class="status-label" id="status-maths">0% Complete</span>
+        </a>
+
+        <a class="card" href="cs.html" style="border-bottom: 4px solid var(--cs-color);">
+            <i class="fas fa-laptop-code" style="font-size:45px; color:var(--cs-color); margin-bottom:15px;"></i>
+            <span style="font-weight: bold; font-size: 20px;">Computer Science</span>
+            <div class="card-progress-bg">
+                <div id="prog-cs" class="card-progress-fill" style="background: var(--cs-color);"></div>
+            </div>
+            <span class="status-label" id="status-cs">0% Complete</span>
+        </a>
+    </div>
+
+    <div style="margin-top: 60px;">
+        <a href="practice.html" class="action-btn" style="text-decoration: none;">
+            <i class="fas fa-vial"></i> Take a Mock Evaluation
+        </a>
+    </div>
+</div>
+
+
+<script src="js/script.js"></script>
+<script>
+    window.onload = () => {
+        const user = localStorage.getItem('currentUser') || 'Explorer';
+        document.getElementById('user-greeting').innerText = user;
+
+        // Fetch Global XP
+        const xp = localStorage.getItem(user + '_xp') || 0;
+        document.getElementById('global-xp').innerHTML = `<i class="fas fa-star"></i> ${xp} XP`;
+
+        // Fetch and Update Progress Bars
+        const stats = JSON.parse(localStorage.getItem(user + '_stats')) || { science: 0, maths: 0, cs: 0 };
+        
+        updateSubjectUI('science', stats.science);
+        updateSubjectUI('maths', stats.maths);
+        updateSubjectUI('cs', stats.cs);
+    };
+
+    function updateSubjectUI(subject, value) {
+        const bar = document.getElementById(`prog-${subject}`);
+        const label = document.getElementById(`status-${subject}`);
+        
+        if(bar && label) {
+            bar.style.width = value + "%";
+            label.innerText = value === 100 ? "UNIT MASTERED" : value + "% Complete";
+        }
+    }
+</script>
+</body>
+</html>
